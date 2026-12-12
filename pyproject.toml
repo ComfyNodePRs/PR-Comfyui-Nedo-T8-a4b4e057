@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nedo-t8"
+version = "1.0.0"
+description = "Native NeDO cloth and soft-body simulation, frame previews and NPZ/MP4 export for ComfyUI."
+license = {file = "LICENSE"}
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=2,<3",
+    "scipy>=1.14,<2",
+    "PyYAML>=6,<7",
+    "warp-lang==1.18.0",
+    "trimesh>=5.1,<6",
+    "triton-windows>=3.8,<3.9; platform_system == 'Windows'",
+    "triton>=3.5; platform_system == 'Linux'",
+    "pyvista>=0.46,<1",
+    "imageio-ffmpeg>=0.6,<1",
+]
+
+[project.urls]
+Repository = "https://github.com/T8mars/Comfyui-Nedo-T8"
+Documentation = "https://github.com/T8mars/Comfyui-Nedo-T8/blob/main/README_EN.md"
+
+[tool.comfy]
+PublisherId = "t8star"
+DisplayName = "NeDO (T8)"
+
+[project.optional-dependencies]
+train = ["torch>=2.5", "smplx>=0.1.28"]
+render = ["pyvista", "imageio-ffmpeg"]
+
+[tool.setuptools.packages.find]
+include = ["nedo", "nedo.*"]

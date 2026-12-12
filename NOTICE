@@ -1,0 +1,14 @@
+NeDO is based on Neural Deformable Optimizer by Jingyu Zhou, Chenyang Zhou,
+Junjie Cao, Miles Macklin and Anka He Chen.
+Upstream: https://github.com/zhojyu/nedo
+Revision: 50b39c715a5ccbe2599a58eaea6a425e58de780c
+
+This integration adds Windows data preparation and desktop and ComfyUI
+entrypoints, with progress, cancellation, and checkpoint integration.
+The upstream DAT collision implementation is adapted from Newton.
+See LICENSE for the source code license. Weights, examples and training
+assets have separate terms; see the upstream README and issue #3.
+
+NeDO (T8) integration by T8star. Modified for native ComfyUI inference,
+Windows training, simulation, preview, export and application updates.
+https://github.com/T8mars/Comfyui-Nedo-T8

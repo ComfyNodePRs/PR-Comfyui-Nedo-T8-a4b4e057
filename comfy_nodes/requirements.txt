@@ -1,0 +1,9 @@
+numpy>=2,<3
+scipy>=1.14,<2
+PyYAML>=6,<7
+warp-lang==1.18.0
+trimesh>=5.1,<6
+triton-windows>=3.8,<3.9; platform_system == "Windows"
+triton>=3.5; platform_system == "Linux"
+pyvista>=0.46,<1
+imageio-ffmpeg>=0.6,<1

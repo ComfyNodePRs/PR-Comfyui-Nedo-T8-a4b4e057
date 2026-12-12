@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NeDO · 可变形仿真工作台</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <div><h1>NeDO</h1><p>可变形仿真工作台</p></div>
+    <div class="toolbar">
+      <button class="secondary" id="open-output" type="button">打开输出目录</button>
+      <button class="secondary" id="exit" type="button">退出</button>
+    </div>
+  </header>
+  <nav aria-label="工作区">
+    <button type="button" data-tab="simulate" aria-pressed="true">场景仿真</button>
+    <button type="button" data-tab="train" aria-pressed="false">训练器</button>
+    <button type="button" data-tab="history" aria-pressed="false">任务历史</button>
+  </nav>
+  <div class="workspace">
+    <section class="card" id="simulate">
+      <h2>场景和权重</h2>
+      <form id="simulation-form">
+        <label>示例场景 <select name="preset" id="scenes"></select></label>
+        <button type="button" class="secondary" id="use-preset" hidden>正在使用本地 YAML · 清空路径并切回示例</button>
+        <label>权重 <input name="weights" list="weights" required placeholder="选择官方权重或输入本地 .pt 路径"></label>
+        <datalist id="weights"></datalist>
+        <label>示例资产目录 <input name="asset_root" placeholder="可选，默认为 assets/examples"></label>
+        <details>
+          <summary>自定义配置和高级参数</summary>
+          <label>本地场景 YAML <input name="config" placeholder="填写后使用该配置及其资产"></label>
+          <label>求解方式
+            <select name="solver_mode">
+              <option value="">使用场景设置</option>
+              <option value="eager">关闭 CUDA Graph</option>
+            </select>
+          </label>
+          <label>覆盖配置（JSON）<textarea name="overrides" spellcheck="false" rows="6" placeholder='{"solver":{"iterations":15},"save_stride":10}'></textarea></label>
+        </details>
+      </form>
+      <button class="secondary" id="scene-check" type="button">检查场景与权重</button>
+      <details><summary>导入官方示例 ZIP</summary><button class="secondary archive" data-category="examples" type="button">选择示例 ZIP</button></details>
+    </section>
+    <section class="card" id="train" hidden>
+      <h2>准备数据并训练</h2>
+      <form id="training-form">
+        <div class="fields">
+          <label>HOOD 目录 <input name="hood_root" placeholder="assets/datasets/hood_data"></label>
+          <label>ContourCraft 目录 <input name="ccraft_root" placeholder="assets/datasets/ccraft_data"></label>
+          <label>VTO dress 目录 <input name="vto_root" placeholder="assets/datasets/vto-dataset/dress"></label>
+          <label>SMPL 模型目录 <input name="smpl_root" placeholder="assets/datasets/SMPL_python_v.1.1.0"></label>
+        </div>
+        <label class="check"><input name="trusted_sources" type="checkbox"> 从可信来源取得以上原始数据</label>
+        <div class="fields">
+          <label>目标总步数 <input type="number" name="steps" min="1" placeholder="500000"></label>
+          <label>保存间隔（步）<input type="number" name="save_every" min="1" placeholder="10000"></label>
+        </div>
+        <div class="toolbar">
+          <button class="secondary" type="button" id="inspect">检查训练数据</button>
+          <button class="secondary" type="button" id="smoke">填写短程验证参数</button>
+        </div>
+        <details id="training-advanced">
+          <summary>续训、缓存与高级配置</summary>
+          <label>续训断点 <input name="resume" placeholder="选择之前任务的 checkpoint.pt"></label>
+          <label>训练 YAML <input name="config" placeholder="可选，默认为官方 train.yaml"></label>
+          <label>训练执行方式
+            <select name="training_mode">
+              <option value="">使用训练配置</option>
+              <option value="eager">兼容模式 · 关闭 CUDA Graph（较慢）</option>
+            </select>
+          </label>
+          <label>服装缓存目录 <input name="cache_root" placeholder="assets/cache"></label>
+          <label>动作缓存目录 <input name="motion_root" placeholder="缓存目录下的 motions"></label>
+          <div class="fields">
+            <label>批量 <input type="number" name="batch_size" min="1" placeholder="8"></label>
+            <label>片段池大小 <input type="number" name="pool_size" min="1" placeholder="12"></label>
+            <label>日志间隔（步）<input type="number" name="log_every" min="1" placeholder="100"></label>
+          </div>
+        </details>
+      </form>
+      <details>
+        <summary>从本地 ZIP 导入训练数据</summary>
+        <div class="toolbar">
+          <button class="secondary archive" data-category="hood" type="button">HOOD</button>
+          <button class="secondary archive" data-category="ccraft" type="button">ContourCraft</button>
+          <button class="secondary archive" data-category="vto" type="button">VTO</button>
+          <button class="secondary archive" data-category="smpl" type="button">导入 SMPL ZIP</button>
+          <a href="https://download.is.tue.mpg.de/download.php?domain=smpl&amp;sfile=SMPL_python_v.1.1.0.zip"
+             target="_blank" rel="noreferrer">官方 SMPL v1.1 下载</a>
+        </div>
+      </details>
+    </section>
+    <section class="card" id="history" hidden>
+      <h2>最近任务</h2>
+      <ul id="jobs"></ul>
+      <button class="secondary" type="button" id="more-jobs" hidden>加载更早的任务</button>
+    </section>
+    <section class="card results" aria-label="任务结果">
+      <h2>任务结果</h2>
+      <p id="message" role="status">运行仿真或在历史中选择任务。</p>
+      <dl id="metrics"></dl>
+      <dl id="inventory" hidden></dl>
+      <video id="video" controls preload="metadata" hidden></video>
+      <img id="preview" alt="仿真帧预览" hidden>
+      <details id="timeline" hidden>
+        <summary>逐帧查看轨迹</summary>
+        <label for="frame-index">轨迹帧 <input id="frame-index" type="range" min="0" max="0" value="0" disabled></label>
+        <div class="toolbar frame-controls">
+          <button class="secondary" type="button" id="previous-frame" disabled>上一帧</button>
+          <button class="secondary" type="button" id="next-frame" disabled>下一帧</button>
+          <output id="frame-time" aria-live="polite"></output>
+        </div>
+      </details>
+      <div class="toolbar" id="job-actions"></div>
+      <div class="toolbar" id="files"></div>
+      <details id="export-settings" hidden>
+        <summary>视频导出设置</summary>
+        <div class="fields">
+          <label>宽度 <input type="number" id="export-width" min="2" step="2" placeholder="使用场景设置"></label>
+          <label>高度 <input type="number" id="export-height" min="2" step="2" placeholder="使用场景设置"></label>
+        </div>
+      </details>
+      <details id="logs" hidden><summary>运行日志</summary><pre id="log"></pre></details>
+    </section>
+  </div>
+</main>
+<aside class="dock" aria-label="任务操作">
+  <div class="status"><span id="progress-text">正在连接工作台…</span><progress id="progress" max="1" value="0"></progress></div>
+  <button class="secondary" id="prepare" type="button" hidden>准备数据</button>
+  <button class="secondary" id="stop" type="button" hidden>取消</button>
+  <button class="primary" id="run" type="button">开始仿真</button>
+</aside>
+</body>
+</html>

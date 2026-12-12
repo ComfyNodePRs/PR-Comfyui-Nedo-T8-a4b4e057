@@ -1,0 +1,286 @@
+{
+  "last_node_id": 6,
+  "last_link_id": 5,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "NeDOLoadWeights",
+      "title": "加载权重",
+      "pos": [
+        40,
+        60
+      ],
+      "size": [
+        280,
+        110
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "NEDO_WEIGHTS",
+          "type": "NEDO_WEIGHTS",
+          "links": [
+            1
+          ]
+        }
+      ],
+      "widgets_values": [
+        "weights_500000.pt"
+      ],
+      "properties": {
+        "Node name for S&R": "NeDOLoadWeights",
+        "cnr_id": "nedo-t8",
+        "ver": "1.0.0"
+      }
+    },
+    {
+      "id": 2,
+      "type": "NeDOLoadScene",
+      "title": "场景配置",
+      "pos": [
+        40,
+        205
+      ],
+      "size": [
+        280,
+        110
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "NEDO_SCENE",
+          "type": "NEDO_SCENE",
+          "links": [
+            2
+          ]
+        }
+      ],
+      "widgets_values": [
+        "beam-stiffness-ratio",
+        "",
+        "",
+        "{}",
+        false
+      ],
+      "properties": {
+        "Node name for S&R": "NeDOLoadScene",
+        "cnr_id": "nedo-t8",
+        "ver": "1.0.0"
+      }
+    },
+    {
+      "id": 3,
+      "type": "NeDOSimulate",
+      "title": "NeDO 仿真",
+      "pos": [
+        370,
+        90
+      ],
+      "size": [
+        280,
+        110
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "weights",
+          "type": "NEDO_WEIGHTS",
+          "link": 1
+        },
+        {
+          "name": "scene",
+          "type": "NEDO_SCENE",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "rollout",
+          "type": "NEDO_ROLLOUT",
+          "links": [
+            3,
+            4
+          ]
+        },
+        {
+          "name": "result_json",
+          "type": "STRING",
+          "links": []
+        }
+      ],
+      "widgets_values": [],
+      "properties": {
+        "Node name for S&R": "NeDOSimulate",
+        "cnr_id": "nedo-t8",
+        "ver": "1.0.0"
+      }
+    },
+    {
+      "id": 4,
+      "type": "NeDOPreview",
+      "title": "预览帧",
+      "pos": [
+        695,
+        60
+      ],
+      "size": [
+        280,
+        110
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "rollout",
+          "type": "NEDO_ROLLOUT",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            5
+          ]
+        }
+      ],
+      "widgets_values": [
+        0,
+        1,
+        512
+      ],
+      "properties": {
+        "Node name for S&R": "NeDOPreview",
+        "cnr_id": "nedo-t8",
+        "ver": "1.0.0"
+      }
+    },
+    {
+      "id": 5,
+      "type": "NeDOExport",
+      "title": "导出轨迹",
+      "pos": [
+        695,
+        280
+      ],
+      "size": [
+        280,
+        110
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "rollout",
+          "type": "NEDO_ROLLOUT",
+          "link": 4
+        }
+      ],
+      "outputs": [
+        {
+          "name": "npz",
+          "type": "STRING",
+          "links": []
+        },
+        {
+          "name": "mp4",
+          "type": "STRING",
+          "links": []
+        }
+      ],
+      "widgets_values": [
+        false
+      ],
+      "properties": {
+        "Node name for S&R": "NeDOExport",
+        "cnr_id": "nedo-t8",
+        "ver": "1.0.0"
+      }
+    },
+    {
+      "id": 6,
+      "type": "PreviewImage",
+      "title": "查看预览",
+      "pos": [
+        1020,
+        60
+      ],
+      "size": [
+        280,
+        110
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 5
+        }
+      ],
+      "outputs": [],
+      "widgets_values": [],
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      }
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      3,
+      0,
+      "NEDO_WEIGHTS"
+    ],
+    [
+      2,
+      2,
+      0,
+      3,
+      1,
+      "NEDO_SCENE"
+    ],
+    [
+      3,
+      3,
+      0,
+      4,
+      0,
+      "NEDO_ROLLOUT"
+    ],
+    [
+      4,
+      3,
+      0,
+      5,
+      0,
+      "NEDO_ROLLOUT"
+    ],
+    [
+      5,
+      4,
+      0,
+      6,
+      0,
+      "IMAGE"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {},
+  "version": 0.4
+}
