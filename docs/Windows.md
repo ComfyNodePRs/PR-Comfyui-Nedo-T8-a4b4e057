@@ -1,4 +1,10 @@
-# NeDO 独立整合包与原生推理节点
+# NeDO 独立整合包 · By T8star
+
+[GitHub](https://github.com/T8mars/Comfyui-Nedo-T8) · [模型下载](https://huggingface.co/t8star/Nedo-Comfy) · [程序更新](https://github.com/T8mars/Comfyui-Nedo-T8/releases/latest)
+
+完整版请解压到可写目录。GitHub 的 `NeDO-Windows-update.zip` 是程序更新文件，需要已有整合包中的运行环境。首次升级旧版可把更新包解压到含 `NeDO.exe` 的目录，覆盖前备份自行改过的代码。模型、配置、运行库和输出文件不包含在更新包内。
+
+整合包启动后会在后台检查正式版，使用 GitHub 发布的 SHA-256 和包内清单校验。退出所有工作台后，下次启动安装。原程序文件备份在 `.nedo-updates`。更新涉及本地修改时会暂停安装。关闭“自动更新”后仍可点“检查更新”手动获取并在重启时安装。网络不可用时仍可离线运行。
 
 ## Windows 整合包
 
@@ -49,6 +55,9 @@
 ```powershell
 .\.runtime\Scripts\python.exe tools\build_releases.py node dist\ComfyUI-NeDO
 .\.runtime\Scripts\python.exe tools\build_releases.py portable dist\NeDO-Windows
+.\.runtime\Scripts\python.exe tools\build_releases.py update dist\NeDO-Windows-update.zip
 ```
 
 便携包默认复制当前虚拟环境的程序库。若开发环境还安装了 ComfyUI 等测试依赖，可在第二条命令末尾加 `--runtime-from "已有整合包目录"`，复用核验过的运行库及其锁定清单。为自己的本地运行复制已取得的研究资源时，可加 `--local-assets`。受限研究资源的再分发单独核对对应条款。
+
+[B 站](https://space.bilibili.com/385085361) · [YouTube](https://www.youtube.com/@T8star-Aix/) · [API](https://api.seedance.nz/sign-up?aff=5f4w) · [免费画廊](https://www.openzhenzhen.com) · [在线 AI 应用](https://www.runninghub.ai/zh-cn/user-center/1907375370302308353/userPost?inviteCode=rh-v1121) · [ComfyUI 整合包](https://pan.quark.cn/s/264edb7e36bd) · [Hugging Face](https://huggingface.co/t8star)

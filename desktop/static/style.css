@@ -14,6 +14,17 @@ main { max-width: 1440px; margin: auto; padding: clamp(16px, 4vw, 48px) clamp(14
 header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 24px; border-radius: 18px; border: 1px solid var(--edge); background: linear-gradient(115deg, #ffe7f1, #fff); }
 h1, h2, p { margin: 0; }
 h1 { font-size: clamp(32px, 5vw, 52px); letter-spacing: -.055em; }
+.byline { font-size: .91rem; font-weight: 600; letter-spacing: 0; white-space: nowrap; }
+.byline, footer a, #version { color: var(--accent); text-decoration: none; }
+.byline:hover, footer a:hover, #version:hover { text-decoration: underline; }
+#release, footer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; color: #744d62; font-size: .86rem; }
+#release { margin: 12px 4px 0; }
+#release label { display: flex; gap: 6px; align-items: center; color: inherit; margin: 0; }
+#release input { width: auto; margin: 0; min-height: 0; accent-color: var(--accent); }
+#check-update { min-height: 30px; padding: 4px 10px; font-size: inherit; }
+#update-message { overflow-wrap: anywhere; }
+footer { margin: 28px 0 16px; padding: 18px 4px; border-top: 1px solid var(--edge); }
+footer a { padding: 4px 0; }
 header p { margin-top: 6px; color: #744d62; }
 h2 { font-size: 1.2rem; margin-bottom: 18px; }
 nav, .toolbar { display: flex; flex-wrap: wrap; gap: 8px; }

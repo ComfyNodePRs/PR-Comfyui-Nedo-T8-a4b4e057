@@ -313,10 +313,27 @@ function saveForm(form) {
   return saving;
 }
 
+function showUpdates(state) {
+  $("release").hidden = !state;
+  if (!state || exiting) return;
+  $("version").textContent = "v" + state.version;
+  $("auto-update").checked = state.auto;
+  $("check-update").disabled = state.busy;
+  $("update-message").textContent = state.message || (state.auto ? "更新将在下次启动时安装" : "已关闭自动更新");
+}
+
+$("check-update").onclick = onWork(async () => {
+  showUpdates(await api("/api/updates", {}));
+});
+$("auto-update").onchange = onWork(async () => {
+  showUpdates(await api("/api/updates", {auto: $("auto-update").checked}));
+});
+
 async function update() {
   const request = ++updateId;
   const next = await api(historyLimit === 30 ? "/api/info" : "/api/info?limit=" + historyLimit);
   if (request !== updateId || exiting) return;
+  showUpdates(next.updates);
   if (!info) {
     for (const scene of next.presets) $("scenes").add(new Option(names[scene] || scene, scene));
     $("scenes").value = "sphere";

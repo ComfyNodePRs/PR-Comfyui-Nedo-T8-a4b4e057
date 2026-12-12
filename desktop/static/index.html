@@ -3,19 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>NeDO · 可变形仿真工作台</title>
+  <title>NeDO · By T8star</title>
   <link rel="stylesheet" href="/style.css">
   <script defer src="/app.js"></script>
 </head>
 <body>
 <main>
   <header>
-    <div><h1>NeDO</h1><p>可变形仿真工作台</p></div>
+    <div><h1>NeDO <a class="byline" href="https://github.com/T8mars/Comfyui-Nedo-T8" target="_blank" rel="noopener noreferrer">By T8star</a></h1><p>可变形仿真工作台</p></div>
     <div class="toolbar">
       <button class="secondary" id="open-output" type="button">打开输出目录</button>
       <button class="secondary" id="exit" type="button">退出</button>
     </div>
   </header>
+  <div id="release" hidden>
+    <a id="version" href="https://github.com/T8mars/Comfyui-Nedo-T8/releases/latest" target="_blank" rel="noopener noreferrer"></a>
+    <label><input type="checkbox" id="auto-update"> 自动更新</label>
+    <button type="button" id="check-update">检查更新</button>
+    <span id="update-message" role="status"></span>
+  </div>
   <nav aria-label="工作区">
     <button type="button" data-tab="simulate" aria-pressed="true">场景仿真</button>
     <button type="button" data-tab="train" aria-pressed="false">训练器</button>
@@ -127,6 +133,16 @@
       <details id="logs" hidden><summary>运行日志</summary><pre id="log"></pre></details>
     </section>
   </div>
+  <footer aria-label="T8star 社交与资源">
+    <strong>By T8star</strong>
+    <a href="https://space.bilibili.com/385085361" target="_blank" rel="noopener noreferrer">B 站</a>
+    <a href="https://www.youtube.com/@T8star-Aix/" target="_blank" rel="noopener noreferrer">YouTube</a>
+    <a href="https://api.seedance.nz/sign-up?aff=5f4w" target="_blank" rel="noopener noreferrer">API</a>
+    <a href="https://www.openzhenzhen.com" target="_blank" rel="noopener noreferrer">免费画廊</a>
+    <a href="https://www.runninghub.ai/zh-cn/user-center/1907375370302308353/userPost?inviteCode=rh-v1121" target="_blank" rel="noopener noreferrer">在线 AI 应用</a>
+    <a href="https://pan.quark.cn/s/264edb7e36bd" target="_blank" rel="noopener noreferrer">ComfyUI 整合包</a>
+    <a href="https://huggingface.co/t8star" target="_blank" rel="noopener noreferrer">Hugging Face</a>
+  </footer>
 </main>
 <aside class="dock" aria-label="任务操作">
   <div class="status"><span id="progress-text">正在连接工作台…</span><progress id="progress" max="1" value="0"></progress></div>

@@ -1,5 +1,13 @@
 """Serve the desktop workbench on a private loopback port."""
 
+if __name__ == "__main__":
+    # Apply staged files before importing the application or CUDA modules.
+    from .updates import session
+    with session() as update_message:
+        from .__main__ import main
+        main(update_message)
+    raise SystemExit(0)
+
 import argparse
 from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -83,6 +91,7 @@ class Workbench:
         self._lease_path = self.output / ".nedo-job.lock"
         self.exiting = False
         self.preferences_file = self.output / "preferences.json"
+        self.updater = None
 
     def _read_preferences(self):
         try:
@@ -442,6 +451,7 @@ class Handler(BaseHTTPRequestHandler):
                     weights=[str(path) for path in sorted((ROOT / "assets" / "weights").glob("*.pt"),
                                                          key=lambda path: (path.name != PREFERRED_WEIGHT, path.name))],
                     output=str(app.output), preferences=app.preferences,
+                    updates=app.updater.status() if app.updater else None,
                     jobs=jobs[:limit], more_jobs=len(jobs) > limit,
                 )
             return self.send_json(response)
@@ -478,6 +488,14 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json(app.create(data["kind"], data.get("options", {})), 201)
         if route == "/api/scene":
             return self.send_json(app.check_scene(data))
+        if route == "/api/updates":
+            if app.updater is None:
+                raise ValueError("仅独立整合包支持程序更新")
+            if "auto" in data:
+                app.updater.configure(data["auto"])
+            else:
+                app.updater.check(manual=True)
+            return self.send_json(app.updater.status())
         if route == "/api/preferences":
             name = data["form"]
             values = data["values"]
@@ -541,7 +559,7 @@ class Handler(BaseHTTPRequestHandler):
         self.handle_error_response("POST")
 
 
-def main():
+def main(update_message=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--port", type=int, default=0)
     parser.add_argument("--output", default=str(ROOT / "outputs"))
@@ -549,6 +567,12 @@ def main():
     args = parser.parse_args()
     with ThreadingHTTPServer(("127.0.0.1", args.port), Handler) as server:
         server.app = Workbench(args.output)
+        if update_message is not None:
+            from .updates import Updater
+            try:
+                server.app.updater = Updater(message=update_message)
+            except (KeyError, OSError, TypeError, ValueError) as error:
+                print(f"无法读取更新配置 · {error}", file=sys.stderr)
         url = f"http://127.0.0.1:{server.server_port}/#{server.app.token}"
         print(url, flush=True)
         if not args.no_browser:
@@ -559,5 +583,3 @@ def main():
             pass
 
 
-if __name__ == "__main__":
-    main()

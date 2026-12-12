@@ -8,6 +8,7 @@ import shutil
 import site
 import subprocess
 import sys
+from zipfile import ZIP_DEFLATED, ZipFile
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -62,6 +63,31 @@ def version():
     return tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
 
 
+def update_files():
+    from desktop.updates import MANIFEST, manifest
+    files = {p.relative_to(ROOT).as_posix(): p.read_bytes()
+             for folder in ("nedo", "desktop") for p in (ROOT / folder).rglob("*")
+             if p.is_file() and p.suffix in {".py", ".js", ".css", ".html"}}
+    for name in ("LICENSE", "NOTICE", "tools/import_assets.py", "prepare_data.py", "train.py", "infer.py", "render.py"):
+        files[name] = (ROOT / name).read_bytes()
+    files["README.md"] = (ROOT / "docs/Windows.md").read_bytes()
+    record = manifest(files, version())
+    if record["files"].keys() != files.keys():
+        raise ValueError("更新包中有未登记的程序文件")
+    files[MANIFEST] = json.dumps(record, indent=2, sort_keys=True).encode()
+    return files
+
+
+def update_release(destination):
+    from desktop.updates import digest, unpack
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with ZipFile(destination, "x", compression=ZIP_DEFLATED) as z:
+        for name, data in update_files().items():
+            z.writestr(name, data)
+    data = destination.read_bytes()
+    unpack(data, digest(data), version())
+
+
 def write_workflows(workflows):
     workflows.mkdir(exist_ok=True)
     for preset, label in (("sphere", "sphere"), ("beam-stiffness-ratio", "tetrahedral-beam"), ("rumba", "stitched-garment")):
@@ -92,6 +118,8 @@ def portable_release(destination, local_assets, runtime_from=None):
     for name in ("launch-nedo.cmd", "infer.py", "render.py", "prepare_data.py", "train.py", "train.yaml"):
         shutil.copy2(ROOT / name, destination / name)
     shutil.copy2(ROOT / "docs/Windows.md", destination / "README.md")
+    for name, content in update_files().items():
+        (destination / name).write_bytes(content)
     compiler = Path(os.environ["WINDIR"]) / "Microsoft.NET" / "Framework64" / "v4.0.30319" / "csc.exe"
     if compiler.is_file():
         subprocess.run([str(compiler), "/nologo", "/target:winexe", "/codepage:65001",
@@ -131,7 +159,7 @@ def copy_environment(destination):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("kind", choices=("node", "portable"))
+    parser.add_argument("kind", choices=("node", "portable", "update"))
     parser.add_argument("destination", type=Path)
     parser.add_argument("--local-assets", action="store_true", help="Copy local research assets for the same user")
     parser.add_argument("--runtime-from", type=Path, help="Reuse a verified portable runtime and its matching lock file")
@@ -139,7 +167,9 @@ def main():
     destination = args.destination.resolve()
     if destination.exists():
         parser.error(f"Destination already exists: {destination}")
-    if args.kind == "node":
+    if args.kind == "update":
+        update_release(destination)
+    elif args.kind == "node":
         node_release(destination)
     else:
         portable_release(destination, args.local_assets, args.runtime_from)
@@ -147,4 +177,5 @@ def main():
 
 
 if __name__ == "__main__":
+    sys.path.insert(0, str(ROOT))
     main()
